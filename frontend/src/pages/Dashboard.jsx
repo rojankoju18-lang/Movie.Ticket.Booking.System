@@ -1,36 +1,11 @@
 import { Link } from "react-router-dom";
 import useAuth from "../hooks/useAuth.js";
 
-const upcomingTickets = [
-  {
-    id: "SFX-20481",
-    movie: "The Last Projectionist",
-    showtime: "Sat, Dec 13 · 7:30 PM · Hall 2",
-    seats: "F7, F8",
-    ticketCount: 2,
-    color: "bg-fuchsia-900",
-  },
-  {
-    id: "SFX-20517",
-    movie: "Harbour Lights",
-    showtime: "Fri, Dec 19 · 4:15 PM · Hall 1",
-    seats: "D4",
-    ticketCount: 1,
-    color: "bg-cyan-900",
-  },
-];
-
-const pastBookings = [
-  { movie: "Dust Runner", date: "Nov 28", seats: "C5, C6", status: "Watched" },
-  { movie: "Paper Kites", date: "Nov 9", seats: "H10", status: "Watched" },
-  { movie: "Low Tide", date: "Oct 22", seats: "A3", status: "Cancelled" },
-];
-
 export default function Dashboard() {
   const { user } = useAuth();
   const memberSince = user.createdAt
     ? new Date(user.createdAt).toLocaleDateString("en-US", { month: "short", year: "numeric" })
-    : "Dec 2026";
+    : "—";
   const firstName = user.name.split(" ")[0];
 
   return (
@@ -46,37 +21,19 @@ export default function Dashboard() {
       </div>
 
       <div className="mt-6 grid gap-4 sm:grid-cols-3">
-        <StatCard label="Upcoming tickets" value="2" highlight />
-        <StatCard label="Movies watched" value="14" />
-        <StatCard label="Member since" value={memberSince.split(" ").pop()} />
+        <StatCard label="Upcoming tickets" value="0" highlight />
+        <StatCard label="Movies watched" value="0" />
+        <StatCard label="Member since" value={memberSince === "—" ? "—" : memberSince.split(" ").pop()} />
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(250px,0.82fr)]">
         <div className="min-w-0">
-          <div className="mb-3 flex items-center justify-between gap-3">
-            <h2 className="text-xl font-extrabold">Upcoming tickets</h2>
-            <span className="rounded-full bg-marquee/30 px-3 py-1 text-xs font-bold text-velvet">Demo data</span>
-          </div>
-          <div className="space-y-3">
-            {upcomingTickets.map((ticket) => (
-              <article key={ticket.id} className="flex min-w-0 flex-wrap items-center gap-3 rounded-xl bg-white p-3 ring-1 ring-ink/10 sm:flex-nowrap sm:p-4">
-                <div className={`h-[70px] w-12 shrink-0 rounded-lg ${ticket.color}`} aria-hidden="true" />
-                <div className="min-w-0 flex-1">
-                  <h3 className="font-extrabold leading-tight">{ticket.movie}</h3>
-                  <p className="mt-1 text-xs text-dim sm:text-sm">{ticket.showtime}</p>
-                  <p className="text-xs sm:text-sm">Seats <strong>{ticket.seats}</strong> · {ticket.ticketCount} {ticket.ticketCount === 1 ? "ticket" : "tickets"}</p>
-                  <p className="text-xs text-dim">Booking #{ticket.id}</p>
-                </div>
-                <div className="flex w-full shrink-0 items-center justify-end gap-3 border-t border-dashed border-ink/20 pt-3 sm:w-24 sm:flex-col sm:border-l sm:border-t-0 sm:pt-0">
-                  <button type="button" disabled className="rounded-full bg-curtain px-6 py-1.5 text-sm font-extrabold text-white opacity-70" title="Demo booking only">
-                    View
-                  </button>
-                  <button type="button" disabled className="px-3 py-1 text-sm font-extrabold text-red-700 opacity-70" title="Demo booking only">
-                    Cancel
-                  </button>
-                </div>
-              </article>
-            ))}
+          <h2 className="mb-3 text-xl font-extrabold">Upcoming tickets</h2>
+          <div className="rounded-xl bg-white p-8 text-center ring-1 ring-ink/10">
+            <p className="font-semibold">No upcoming tickets.</p>
+            <Link to="/" className="mt-2 inline-block font-extrabold text-curtain hover:underline">
+              Find a movie to watch
+            </Link>
           </div>
 
           <h2 className="mb-3 mt-6 text-xl font-extrabold">Past bookings</h2>
@@ -91,16 +48,11 @@ export default function Dashboard() {
                 </tr>
               </thead>
               <tbody>
-                {pastBookings.map((booking) => (
-                  <tr key={booking.movie} className="border-t border-ink/10">
-                    <td className="px-4 py-2.5 font-semibold">{booking.movie}</td>
-                    <td className="px-4 py-2.5">{booking.date}</td>
-                    <td className="px-4 py-2.5">{booking.seats}</td>
-                    <td className={`px-4 py-2.5 font-extrabold ${booking.status === "Watched" ? "text-green-700" : "text-dim"}`}>
-                      {booking.status}
-                    </td>
-                  </tr>
-                ))}
+                <tr>
+                  <td colSpan="4" className="px-4 py-6 text-center text-dim">
+                    No past bookings yet.
+                  </td>
+                </tr>
               </tbody>
             </table>
           </div>
@@ -119,7 +71,6 @@ export default function Dashboard() {
           <button type="button" disabled className="mt-4 w-full rounded-full border-2 border-curtain py-1.5 text-sm font-extrabold text-curtain opacity-70" title="Profile editing is not available yet">
             Edit profile
           </button>
-          <p className="mt-3 text-xs text-dim">Sample booking information for preview.</p>
         </aside>
       </div>
     </section>
