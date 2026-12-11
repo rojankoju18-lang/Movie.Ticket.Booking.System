@@ -5,7 +5,6 @@ import useAuth from "../hooks/useAuth.js";
 const links = [
   { to: "/cinemas", label: "Cinemas" },
   { to: "/movies", label: "Movies" },
-  { to: "/offers", label: "Offers" },
 ];
 
 function UserIcon() {
@@ -37,7 +36,7 @@ export default function Navbar() {
           {links.map((l) => (
             <Link key={l.to} to={l.to} className="hover:text-marquee">{l.label}</Link>
           ))}
-          {user && <Link to="/dashboard" className="hover:text-marquee">Dashboard</Link>}
+          {user && <Link to="/dashboard" className="hover:text-marquee">My bookings</Link>}
           {!user && <Link to="/register" className="hover:text-marquee">Sign up</Link>}
           <div className="relative">
             <button onClick={() => setMoreOpen(!moreOpen)} className="flex items-center gap-2 hover:text-marquee">
@@ -72,7 +71,7 @@ export default function Navbar() {
           {links.map((l) => (
             <Link key={l.to} to={l.to} onClick={() => setMenuOpen(false)} className="py-2">{l.label}</Link>
           ))}
-          {user && <Link to="/dashboard" onClick={() => setMenuOpen(false)} className="py-2">Dashboard</Link>}
+          {user && <Link to="/dashboard" onClick={() => setMenuOpen(false)} className="py-2">My bookings</Link>}
           {!user && <Link to="/register" onClick={() => setMenuOpen(false)} className="py-2">Sign up</Link>}
           <Link to="/terms" onClick={() => setMenuOpen(false)} className="py-2">Terms and Conditions</Link>
         </nav>
