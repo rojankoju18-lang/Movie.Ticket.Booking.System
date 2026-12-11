@@ -17,7 +17,7 @@ export default function Login() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setSubmitting(true);
-    try { await login(values); navigate("/"); }
+    try { await login(values); navigate("/dashboard", { replace: true }); }
     catch (err) { setErrors(getErrors(err)); }
     finally { setSubmitting(false); }
   };
