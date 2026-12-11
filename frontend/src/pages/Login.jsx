@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import AuthCard from "../components/AuthCard.jsx";
 import FormInput from "../components/FormInput.jsx";
 import useForm from "../hooks/useForm.js";
@@ -11,6 +11,7 @@ export default function Login() {
   const [errors, setErrors] = useState({ fields: {}, general: "" });
   const [submitting, setSubmitting] = useState(false);
   const { login } = useAuth();
+  const location = useLocation();
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
@@ -24,6 +25,7 @@ export default function Login() {
   return (
     <AuthCard title="Login" subtitle="Welcome back to StarFlix. Your next show is a few clicks away.">
       <form onSubmit={handleSubmit} noValidate>
+        {location.state?.message && <p className="mb-4 rounded-lg bg-green-50 px-4 py-3 text-green-700">{location.state.message}</p>}
         {errors.general && <p className="mb-4 rounded-lg bg-red-50 px-4 py-3 text-red-700">{errors.general}</p>}
         <FormInput label="Email" name="email" type="email" autoComplete="email"
           value={values.email} onChange={handleChange} error={errors.fields.email} />

@@ -30,7 +30,10 @@ export default function Register() {
         email: values.email,
         password: values.password,
       });
-      navigate("/");
+      navigate("/login", {
+        replace: true,
+        state: { message: "Account created successfully. Please log in to continue." },
+      });
     } catch (err) { setErrors(getErrors(err)); }
     finally { setSubmitting(false); }
   };
