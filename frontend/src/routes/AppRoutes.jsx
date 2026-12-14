@@ -6,6 +6,8 @@ import Login from "../pages/Login.jsx";
 import Register from "../pages/Register.jsx";
 import Terms from "../pages/Terms.jsx";
 import useAuth from "../hooks/useAuth.js";
+import Movies from "../pages/Movies.jsx";
+import AdminMovies from "../pages/AdminMovies.jsx";
 
 function ComingSoon({ title }) {
   return (
@@ -21,17 +23,24 @@ function ProtectedRoute({ children }) {
   return user ? children : <Navigate to="/login" replace />;
 }
 
+function AdminRoute({ children }) {
+  const { user } = useAuth();
+  if (!user) return <Navigate to="/login" replace />;
+  return user.role === "admin" ? children : <Navigate to="/dashboard" replace />;
+}
+
 export default function AppRoutes() {
   return (
     <Routes>
       <Route element={<MainLayout />}>
         <Route index element={<Landing />} />
         <Route path="dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+        <Route path="admin/movies" element={<AdminRoute><AdminMovies /></AdminRoute>} />
         <Route path="login" element={<Login />} />
         <Route path="register" element={<Register />} />
         <Route path="terms" element={<Terms />} />
         <Route path="cinemas" element={<ComingSoon title="Cinemas" />} />
-        <Route path="movies" element={<ComingSoon title="Movies" />} />
+        <Route path="movies" element={<Movies />} />
         <Route path="offers" element={<ComingSoon title="Offers" />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>

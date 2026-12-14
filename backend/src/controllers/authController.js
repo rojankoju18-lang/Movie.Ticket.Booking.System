@@ -9,11 +9,28 @@ const generateToken = (user) =>
 // POST /api/auth/register
 exports.register = async (req, res) => {
   try {
-    const { name, password } = req.body;
+    const { name, password, confirmPassword } = req.body;
     const email = req.body.email?.trim().toLowerCase();
 
     if (!name || !email || !password) {
       return res.status(400).json({ message: 'Name, email and password are required' });
+    }
+    if (name.trim().length < 2 || name.trim().length > 50) {
+      return res.status(400).json({ message: 'Name must be between 2 and 50 characters' });
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return res.status(400).json({ message: 'Enter a valid email address' });
+    }
+    if (password.length < 8) {
+      return res.status(400).json({ message: 'Password must be at least 8 characters' });
+    }
+    if (!/[a-z]/.test(password) || !/[A-Z]/.test(password) || !/[0-9]/.test(password)) {
+      return res.status(400).json({
+        message: 'Password must contain uppercase, lowercase, and numeric characters',
+      });
+    }
+    if (confirmPassword !== undefined && password !== confirmPassword) {
+      return res.status(400).json({ message: 'Passwords do not match' });
     }
 
     const existing = await User.findOne({ email });
@@ -49,7 +66,13 @@ exports.login = async (req, res) => {
     res.json({
       message: 'Login successful',
       token: generateToken(user),
-      user: { id: user._id, name: user.name, email: user.email, role: user.role },
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+        createdAt: user.createdAt,
+      },
     });
   } catch (error) {
     res.status(500).json({ message: error.message });
