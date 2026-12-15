@@ -25,10 +25,7 @@ export function AuthProvider({ children }) {
 
   const register = async (details) => {
     const { data } = await authService.register(details);
-    localStorage.setItem("starflix_token", data.token);
-    localStorage.setItem("starflix_user", JSON.stringify(data.user));
-    setUser(data.user);
-    return data.user;
+    return data;
   };
 
   const logout = () => {
