@@ -17,11 +17,25 @@ export default function Register() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    const nextErrors = { fields: {}, general: "" };
+    if (values.name.trim().length < 2) nextErrors.fields.name = "Name must be at least 2 characters";
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email.trim())) {
+      nextErrors.fields.email = "Enter a valid email address";
+    }
+    if (values.password.length < 8) {
+      nextErrors.fields.password = "Password must be at least 8 characters";
+    } else if (!/[a-z]/.test(values.password) || !/[A-Z]/.test(values.password) || !/[0-9]/.test(values.password)) {
+      nextErrors.fields.password = "Use uppercase, lowercase, and numeric characters";
+    }
     if (values.password !== values.confirmPassword) {
-      return setErrors({ fields: { confirmPassword: "Passwords don't match" }, general: "" });
+      nextErrors.fields.confirmPassword = "Passwords don't match";
     }
     if (!values.acceptedTerms) {
-      return setErrors({ fields: { acceptedTerms: "Accept the Terms and Conditions to continue" }, general: "" });
+      nextErrors.fields.acceptedTerms = "Accept the Terms and Conditions to continue";
+    }
+    if (Object.keys(nextErrors.fields).length) {
+      setErrors(nextErrors);
+      return;
     }
     setSubmitting(true);
     try {

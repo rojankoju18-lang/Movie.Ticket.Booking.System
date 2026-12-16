@@ -16,6 +16,17 @@ export default function Login() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    const nextErrors = { fields: {}, general: "" };
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email.trim())) {
+      nextErrors.fields.email = "Enter a valid email address";
+    }
+    if (!values.password) {
+      nextErrors.fields.password = "Password is required";
+    }
+    if (Object.keys(nextErrors.fields).length) {
+      setErrors(nextErrors);
+      return;
+    }
     setSubmitting(true);
     try { await login(values); navigate("/dashboard", { replace: true }); }
     catch (err) { setErrors(getErrors(err)); }

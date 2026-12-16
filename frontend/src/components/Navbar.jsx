@@ -37,6 +37,7 @@ export default function Navbar() {
             <Link key={l.to} to={l.to} className="hover:text-marquee">{l.label}</Link>
           ))}
           {user && <Link to="/dashboard" className="hover:text-marquee">My bookings</Link>}
+          {user?.role === "admin" && <Link to="/admin/movies" className="hover:text-marquee">Manage movies</Link>}
           {!user && <Link to="/register" className="hover:text-marquee">Sign up</Link>}
           <div className="relative">
             <button onClick={() => setMoreOpen(!moreOpen)} className="flex items-center gap-2 hover:text-marquee">
@@ -72,6 +73,7 @@ export default function Navbar() {
             <Link key={l.to} to={l.to} onClick={() => setMenuOpen(false)} className="py-2">{l.label}</Link>
           ))}
           {user && <Link to="/dashboard" onClick={() => setMenuOpen(false)} className="py-2">My bookings</Link>}
+          {user?.role === "admin" && <Link to="/admin/movies" onClick={() => setMenuOpen(false)} className="py-2">Manage movies</Link>}
           {!user && <Link to="/register" onClick={() => setMenuOpen(false)} className="py-2">Sign up</Link>}
           <Link to="/terms" onClick={() => setMenuOpen(false)} className="py-2">Terms and Conditions</Link>
         </nav>
