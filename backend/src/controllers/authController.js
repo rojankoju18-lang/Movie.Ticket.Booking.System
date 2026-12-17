@@ -81,5 +81,35 @@ exports.login = async (req, res) => {
 
 // GET /api/auth/me (protected)
 exports.getProfile = async (req, res) => {
-  res.json({ user: req.user });
+  const { _id, name, email, role, createdAt } = req.user;
+  res.json({ user: { id: _id, name, email, role, createdAt } });
+};
+
+// PUT /api/auth/profile (protected)
+exports.updateProfile = async (req, res) => {
+  try {
+    const name = typeof req.body.name === 'string' ? req.body.name.trim() : '';
+    const email = typeof req.body.email === 'string' ? req.body.email.trim().toLowerCase() : '';
+
+    if (name.length < 2 || name.length > 50) {
+      return res.status(400).json({ message: 'Name must be between 2 and 50 characters' });
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return res.status(400).json({ message: 'Enter a valid email address' });
+    }
+
+    const existing = await User.findOne({ email, _id: { $ne: req.user._id } });
+    if (existing) {
+      return res.status(409).json({ message: 'Email already registered' });
+    }
+
+    req.user.name = name;
+    req.user.email = email;
+    await req.user.save();
+
+    const { _id, role, createdAt } = req.user;
+    res.json({ user: { id: _id, name, email, role, createdAt } });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
 };
