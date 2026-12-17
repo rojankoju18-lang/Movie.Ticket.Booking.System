@@ -1,4 +1,5 @@
 const Movie = require("../models/movie.js");
+const Screening = require("../models/Screening.js");
 
 const asyncHandler = (handler) => (req, res, next) =>
   Promise.resolve(handler(req, res, next)).catch(next);
@@ -35,6 +36,10 @@ exports.updateMovie = asyncHandler(async (req, res) => {
 
 // DELETE: DELETE /api/movies/:id  (admin only)
 exports.deleteMovie = asyncHandler(async (req, res) => {
+  const hasScreenings = await Screening.exists({ movie: req.params.id });
+  if (hasScreenings) {
+    return res.status(409).json({ message: "Delete its screenings before deleting this movie" });
+  }
   const movie = await Movie.findByIdAndDelete(req.params.id);
   if (!movie) return res.status(404).json({ message: "Movie not found" });
   res.json({ success: true, message: "Movie deleted" });
