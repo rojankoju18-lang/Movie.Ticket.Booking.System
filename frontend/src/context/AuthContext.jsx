@@ -25,7 +25,15 @@ export function AuthProvider({ children }) {
 
   const register = async (details) => {
     const { data } = await authService.register(details);
+    await login({ email: details.email, password: details.password });
     return data;
+  };
+
+  const updateProfile = async (details) => {
+    const { data } = await authService.updateProfile(details);
+    localStorage.setItem("starflix_user", JSON.stringify(data.user));
+    setUser(data.user);
+    return data.user;
   };
 
   const logout = () => {
@@ -35,7 +43,7 @@ export function AuthProvider({ children }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, login, register, logout }}>
+    <AuthContext.Provider value={{ user, login, register, updateProfile, logout }}>
       {children}
     </AuthContext.Provider>
   );
