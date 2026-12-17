@@ -101,7 +101,7 @@ export default function AdminMovies() {
           </select>
         </label>
         <div className="flex items-end gap-2 md:col-span-2">
-          <button className="rounded-full bg-curtain px-6 py-2.5 font-extrabold text-white">
+          <button className="rounded-full bg-button px-6 py-2.5 font-extrabold text-white">
             {editingId ? "Update movie" : "Create movie"}
           </button>
           {editingId && (

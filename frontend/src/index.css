@@ -1,15 +1,30 @@
 @import "tailwindcss";
 
 @theme {
-  --color-velvet: #110a3a;   /* navy navbar */
-  --color-curtain: #1e8fd8;  /* bright blue for buttons and links */
-  --color-marquee: #f7d117;  /* star yellow */
-  --color-screen: #f5f6fa;
-  --color-ink: #16142b;
-  --color-dim: #5f6178;
-  --font-display: "Nunito", system-ui, sans-serif;
-  --font-sans: "Nunito", system-ui, sans-serif;
+  --color-velvet: #071b3d;
+  --color-curtain: #123b78;
+  --color-button: #102d5e;
+  --color-marquee: #ffc43d;
+  --color-screen: #f3f6fc;
+  --color-light-blue: #e8effb;
+  --color-ink: #15233b;
+  --color-dim: #5c6b83;
+  --font-display: "Big Shoulders Display", Impact, sans-serif;
+  --font-sans: "DM Sans", system-ui, sans-serif;
+
+  --animate-float: float 6s ease-in-out infinite;
+  @keyframes float {
+    0%, 100% { transform: translateY(0) rotate(2deg); }
+    50% { transform: translateY(-14px) rotate(2deg); }
+  }
 }
 
-body { @apply bg-screen text-ink font-sans antialiased; }
-:focus-visible { @apply outline-3 outline-offset-2 outline-marquee; }
+@layer base {
+  html { scroll-behavior: smooth; }
+  body { @apply bg-screen text-ink font-sans antialiased; }
+  :focus-visible { @apply outline-3 outline-offset-2 outline-marquee; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float { animation: none; }
+}

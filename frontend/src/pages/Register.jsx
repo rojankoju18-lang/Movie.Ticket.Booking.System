@@ -5,6 +5,7 @@ import FormInput from "../components/FormInput.jsx";
 import useForm from "../hooks/useForm.js";
 import useAuth from "../hooks/useAuth.js";
 import { getErrors } from "../utils/getError.js";
+import { validateRegister } from "../utils/validators.js";
 
 export default function Register() {
   const { values, handleChange } = useForm({
@@ -17,66 +18,63 @@ export default function Register() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    const nextErrors = { fields: {}, general: "" };
-    if (values.name.trim().length < 2) nextErrors.fields.name = "Name must be at least 2 characters";
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email.trim())) {
-      nextErrors.fields.email = "Enter a valid email address";
-    }
-    if (values.password.length < 8) {
-      nextErrors.fields.password = "Password must be at least 8 characters";
-    } else if (!/[a-z]/.test(values.password) || !/[A-Z]/.test(values.password) || !/[0-9]/.test(values.password)) {
-      nextErrors.fields.password = "Use uppercase, lowercase, and numeric characters";
-    }
-    if (values.password !== values.confirmPassword) {
-      nextErrors.fields.confirmPassword = "Passwords don't match";
-    }
-    if (!values.acceptedTerms) {
-      nextErrors.fields.acceptedTerms = "Accept the Terms and Conditions to continue";
-    }
-    if (Object.keys(nextErrors.fields).length) {
-      setErrors(nextErrors);
-      return;
-    }
+    const fields = validateRegister(values);
+    if (Object.keys(fields).length) return setErrors({ fields, general: "" });
+
     setSubmitting(true);
     try {
       await register({
         name: values.name,
         email: values.email,
         password: values.password,
+        confirmPassword: values.confirmPassword,
+        acceptedTerms: true,
       });
-      navigate("/login", {
-        replace: true,
-        state: { message: "Account created successfully. Please log in to continue." },
-      });
-    } catch (err) { setErrors(getErrors(err)); }
-    finally { setSubmitting(false); }
+      navigate("/dashboard");
+    } catch (err) {
+      setErrors(getErrors(err));
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
     <AuthCard title="Create account" subtitle="Join StarFlix to book tickets and pick your seats.">
       <form onSubmit={handleSubmit} noValidate>
-        {errors.general && <p className="mb-4 rounded-lg bg-red-50 px-4 py-3 text-red-700">{errors.general}</p>}
-        <FormInput label="Full name" name="name" autoComplete="name"
+        {errors.general && <p className="mb-4 rounded-xl bg-red-50 px-4 py-3 text-red-700">{errors.general}</p>}
+        <FormInput label="Full name" name="name" autoComplete="name" placeholder="Your full name"
           value={values.name} onChange={handleChange} error={errors.fields.name} />
-        <FormInput label="Email" name="email" type="email" autoComplete="email"
+        <FormInput label="Email" name="email" type="email" autoComplete="email" placeholder="you@example.com"
           value={values.email} onChange={handleChange} error={errors.fields.email} />
-        <FormInput label="Password" name="password" type="password" autoComplete="new-password"
+        <FormInput label="Password" name="password" type="password" autoComplete="new-password" placeholder="At least 8 characters, with a number"
           value={values.password} onChange={handleChange} error={errors.fields.password} />
-        <FormInput label="Confirm password" name="confirmPassword" type="password" autoComplete="new-password"
+        <FormInput label="Confirm password" name="confirmPassword" type="password" autoComplete="new-password" placeholder="Repeat your password"
           value={values.confirmPassword} onChange={handleChange} error={errors.fields.confirmPassword} />
-        <label className="flex items-start gap-2 text-sm">
-          <input type="checkbox" name="acceptedTerms" checked={values.acceptedTerms}
-            onChange={handleChange} className="mt-1 size-4 accent-curtain" />
-          <span>I agree to the <Link to="/terms" target="_blank" className="font-extrabold text-curtain hover:underline">Terms and Conditions</Link></span>
+
+        <label className="flex items-start gap-3 text-sm">
+          <input
+            type="checkbox"
+            name="acceptedTerms"
+            checked={values.acceptedTerms}
+            onChange={handleChange}
+            className="mt-0.5 size-5 accent-curtain"
+          />
+          <span>
+            I agree to the{" "}
+            <Link to="/terms" target="_blank" className="font-bold text-curtain hover:underline">Terms and Conditions</Link>
+          </span>
         </label>
-        {errors.fields.acceptedTerms && <small className="mt-1 block text-red-700">{errors.fields.acceptedTerms}</small>}
-        <button disabled={submitting}
-          className="mt-6 w-full rounded-full bg-curtain py-3 font-extrabold text-white hover:bg-velvet disabled:opacity-60">
+        {errors.fields.acceptedTerms && <p className="mt-1.5 text-sm text-red-600">{errors.fields.acceptedTerms}</p>}
+
+        <button
+          disabled={submitting}
+          className="mt-6 w-full rounded-full bg-button py-3.5 font-bold text-white shadow-lg shadow-button/25 transition hover:-translate-y-0.5 hover:bg-velvet disabled:translate-y-0 disabled:opacity-60"
+        >
           {submitting ? "Creating account…" : "Create account"}
         </button>
       </form>
-      <p className="mt-6 text-center text-dim">
-        Already have an account? <Link to="/login" className="font-extrabold text-curtain hover:underline">Login</Link>
+      <p className="mt-7 text-center text-dim">
+        Already have an account? <Link to="/login" className="font-bold text-curtain hover:underline">Log in</Link>
       </p>
     </AuthCard>
   );
