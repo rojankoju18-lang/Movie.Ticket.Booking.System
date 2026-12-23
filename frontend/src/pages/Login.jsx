@@ -14,7 +14,6 @@ export default function Login() {
   const { login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const redirectTo = location.state?.from || "/dashboard";
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -23,8 +22,9 @@ export default function Login() {
 
     setSubmitting(true);
     try {
-      await login(values);
-      navigate(redirectTo, { replace: true });
+      const signedIn = await login(values);
+      const home = signedIn.role === "admin" ? "/admin" : "/dashboard";
+      navigate(location.state?.from || home, { replace: true });
     } catch (err) {
       setErrors(getErrors(err));
     } finally {
