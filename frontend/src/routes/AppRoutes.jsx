@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import MainLayout from "../layouts/MainLayout.jsx";
+import AdminLayout from "../layouts/AdminLayout.jsx";
 import Landing from "../pages/Landing.jsx";
 import Dashboard from "../pages/Dashboard.jsx";
 import Login from "../pages/Login.jsx";
@@ -7,7 +8,8 @@ import Register from "../pages/Register.jsx";
 import Terms from "../pages/Terms.jsx";
 import useAuth from "../hooks/useAuth.js";
 import Movies from "../pages/Movies.jsx";
-import AdminMovies from "../pages/AdminMovies.jsx";
+import AdminOverview from "../pages/admin/AdminOverview.jsx";
+import AdminMovies from "../pages/admin/AdminMovies.jsx";
 
 function ComingSoon({ title }) {
   return (
@@ -32,10 +34,15 @@ function AdminRoute({ children }) {
 export default function AppRoutes() {
   return (
     <Routes>
+      {/* Admin panel has its own layout (sidebar), so it sits outside MainLayout */}
+      <Route path="admin" element={<AdminRoute><AdminLayout /></AdminRoute>}>
+        <Route index element={<AdminOverview />} />
+        <Route path="movies" element={<AdminMovies />} />
+      </Route>
+
       <Route element={<MainLayout />}>
         <Route index element={<Landing />} />
         <Route path="dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
-        <Route path="admin/movies" element={<AdminRoute><AdminMovies /></AdminRoute>} />
         <Route path="login" element={<Login />} />
         <Route path="register" element={<Register />} />
         <Route path="terms" element={<Terms />} />
