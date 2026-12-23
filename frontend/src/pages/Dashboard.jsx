@@ -34,6 +34,9 @@ export default function Dashboard() {
   const [bookingSaving, setBookingSaving] = useState(false);
   const [adminScreenings, setAdminScreenings] = useState([]);
   const [adminScreeningsLoading, setAdminScreeningsLoading] = useState(true);
+  const [adminMovies, setAdminMovies] = useState([]);
+  const [adminMoviesLoading, setAdminMoviesLoading] = useState(true);
+  const [adminMoviesError, setAdminMoviesError] = useState("");
   const [adminScreeningForm, setAdminScreeningForm] = useState(emptyScreening);
   const [adminScreeningsError, setAdminScreeningsError] = useState("");
   const [adminScreeningMessage, setAdminScreeningMessage] = useState("");
@@ -64,7 +67,7 @@ export default function Dashboard() {
 
   useEffect(() => {
     let active = true;
-    getMovies("nowShowing")
+    getMovies()
       .then(({ data }) => {
         if (active) setMovies(data.movies);
       })
@@ -82,6 +85,16 @@ export default function Dashboard() {
         if (active) setBookingsError("We couldn't load your bookings from the database.");
       });
     if (user.role === "admin") {
+      getMovies()
+        .then(({ data }) => {
+          if (active) setAdminMovies(data.movies);
+        })
+        .catch(() => {
+          if (active) setAdminMoviesError("We couldn't load movies for screening management.");
+        })
+        .finally(() => {
+          if (active) setAdminMoviesLoading(false);
+        });
       getAdminScreenings()
         .then(({ data }) => {
           if (active) setAdminScreenings(data.screenings);
@@ -262,8 +275,8 @@ export default function Dashboard() {
       <div className="mt-5 grid gap-5 xl:grid-cols-[minmax(0,1.8fr)_minmax(280px,0.75fr)]">
         <section id="upcoming-movies" aria-labelledby="movies-heading" className="min-w-0">
           <div className="mb-3 flex items-center justify-between gap-3">
-            <h2 id="movies-heading" className="font-display text-3xl font-extrabold uppercase text-velvet">Now showing movies</h2>
-            <span className="text-sm font-bold text-dim">{moviesLoading ? "Loading…" : movies.length ? `${movies.length} showing` : ""}</span>
+            <h2 id="movies-heading" className="font-display text-3xl font-extrabold uppercase text-velvet">Movies</h2>
+            <span className="text-sm font-bold text-dim">{moviesLoading ? "Loading…" : movies.length ? `${movies.length} movies` : ""}</span>
           </div>
           {moviesError && <p role="alert" className="mb-3 rounded-xl bg-red-50 p-4 text-sm text-red-700">{moviesError}</p>}
           {moviesLoading ? (
@@ -286,11 +299,22 @@ export default function Dashboard() {
                     <div className="grid h-48 place-items-center bg-linear-to-br from-velvet to-curtain text-5xl text-marquee" aria-label="No poster available">★</div>
                   )}
                   <div className="p-3">
-                    <h3 className="line-clamp-2 min-h-11 font-extrabold leading-snug">{movie.title}</h3>
+                    <div className="flex min-h-11 items-start justify-between gap-2">
+                      <h3 className="line-clamp-2 font-extrabold leading-snug">{movie.title}</h3>
+                      <span className={`shrink-0 rounded-full px-2 py-1 text-[10px] font-bold ${movie.status === "comingSoon" ? "bg-marquee/25 text-amber-900" : "bg-emerald-100 text-emerald-800"}`}>
+                        {movie.status === "comingSoon" ? "Coming soon" : "Now showing"}
+                      </span>
+                    </div>
                     <p className="mt-1 text-xs text-dim">{movie.genre} · {movie.duration} min</p>
-                    <button type="button" onClick={() => openBooking(movie)} className="mt-3 block w-full rounded-full bg-button px-3 py-2 text-center text-sm font-bold text-white transition hover:bg-velvet">
-                      Book tickets
-                    </button>
+                    {movie.status === "nowShowing" ? (
+                      <button type="button" onClick={() => openBooking(movie)} className="mt-3 block w-full rounded-full bg-button px-3 py-2 text-center text-sm font-bold text-white transition hover:bg-velvet">
+                        Book tickets
+                      </button>
+                    ) : (
+                      <p className="mt-3 rounded-full bg-screen px-3 py-2 text-center text-sm font-bold text-dim">
+                        Not available to book yet
+                      </p>
+                    )}
                   </div>
                 </article>
               ))}
@@ -399,9 +423,11 @@ export default function Dashboard() {
 
       {user.role === "admin" && (
         <AdminScreenings
-          movies={movies}
+          movies={adminMovies}
           screenings={adminScreenings}
           loading={adminScreeningsLoading}
+          moviesLoading={adminMoviesLoading}
+          movieError={adminMoviesError}
           form={adminScreeningForm}
           setForm={setAdminScreeningForm}
           error={adminScreeningsError}
@@ -548,7 +574,7 @@ function TextField({ label, value, onChange, error, type = "text", autoComplete 
   );
 }
 
-function AdminScreenings({ movies, screenings, loading, form, setForm, error, message, onSubmit, onDelete }) {
+function AdminScreenings({ movies, screenings, loading, moviesLoading, movieError, form, setForm, error, message, onSubmit, onDelete }) {
   const changeField = (event) => {
     const { name, value } = event.target;
     setForm((current) => ({ ...current, [name]: value }));
@@ -558,12 +584,13 @@ function AdminScreenings({ movies, screenings, loading, form, setForm, error, me
     <section className="mt-6 rounded-2xl bg-white p-5 ring-1 ring-ink/10 sm:p-6">
       <h2 className="font-display text-3xl font-extrabold text-velvet">Manage screenings</h2>
       <p className="mt-1 text-sm text-dim">Enter real showtimes and ticket information. Customers can book once a screening is saved.</p>
+      {movieError && <p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">{movieError}</p>}
       {error && <p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
       {message && <p role="status" className="mt-4 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-700">{message}</p>}
       <form onSubmit={onSubmit} className="mt-5 grid gap-4 sm:grid-cols-2">
         <label className="text-sm font-bold">
           Movie
-          <select name="movieId" value={form.movieId} onChange={changeField} required className="mt-1 w-full rounded-lg border border-ink/20 bg-white px-3 py-2 font-normal">
+          <select name="movieId" value={form.movieId} onChange={changeField} required disabled={moviesLoading || Boolean(movieError)} className="mt-1 w-full rounded-lg border border-ink/20 bg-white px-3 py-2 font-normal disabled:bg-screen">
             <option value="">Select a movie</option>
             {movies.map((movie) => <option key={movie._id} value={movie._id}>{movie.title}</option>)}
           </select>
@@ -587,8 +614,9 @@ function AdminScreenings({ movies, screenings, loading, form, setForm, error, me
           <input type="number" name="capacity" value={form.capacity} onChange={changeField} min="1" max="500" step="1" required className="mt-1 w-full rounded-lg border border-ink/20 px-3 py-2 font-normal" />
         </label>
         <div className="sm:col-span-2">
-          <button disabled={!movies.length} className="rounded-full bg-button px-6 py-2.5 font-extrabold text-white disabled:opacity-50">Save screening</button>
-          {!movies.length && <p className="mt-2 text-sm text-dim">A movie must be stored before adding a screening.</p>}
+          <button disabled={moviesLoading || !movies.length || Boolean(movieError)} className="rounded-full bg-button px-6 py-2.5 font-extrabold text-white disabled:opacity-50">Save screening</button>
+          {moviesLoading && <p className="mt-2 text-sm text-dim">Loading movies…</p>}
+          {!moviesLoading && !movies.length && !movieError && <p className="mt-2 text-sm text-dim">A movie must be stored before adding a screening.</p>}
         </div>
       </form>
       {error ? null : loading ? (
