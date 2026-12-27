@@ -3,13 +3,13 @@ import { getMovies } from "../services/movieService.js";
 
 export default function Movies() {
   const [movies, setMovies] = useState([]);
-  const [status, setStatus] = useState("nowShowing");
+  const [status, setStatus] = useState("all");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   useEffect(() => {
     let active = true;
-    getMovies(status)
+    getMovies(status === "all" ? undefined : status)
       .then(({ data }) => active && setMovies(data.movies))
       .catch(() => active && setError("Could not load movies."))
       .finally(() => active && setLoading(false));
@@ -28,6 +28,7 @@ export default function Movies() {
           setStatus(event.target.value);
         }}
           className="rounded-lg border border-ink/20 bg-white px-4 py-2 font-semibold">
+          <option value="all">All movies</option>
           <option value="nowShowing">Now showing</option>
           <option value="comingSoon">Coming soon</option>
         </select>
@@ -46,7 +47,12 @@ export default function Movies() {
               <div className="flex h-64 items-center justify-center bg-velvet text-5xl text-marquee">★</div>
             )}
             <div className="p-5">
-              <h2 className="text-xl font-extrabold">{movie.title}</h2>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-xl font-extrabold">{movie.title}</h2>
+                <span className={`rounded-full px-3 py-1 text-xs font-bold ${movie.status === "comingSoon" ? "bg-marquee/25 text-amber-900" : "bg-emerald-100 text-emerald-800"}`}>
+                  {movie.status === "comingSoon" ? "Coming soon" : "Now showing"}
+                </span>
+              </div>
               <p className="mt-1 text-sm text-dim">{movie.genre} · {movie.duration} min · {movie.rating}</p>
               <p className="mt-3 line-clamp-3 text-sm">{movie.description}</p>
             </div>

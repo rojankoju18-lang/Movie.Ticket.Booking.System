@@ -15,8 +15,26 @@ export default function Navbar() {
         </Link>
 
         <nav className="flex items-center gap-2 text-sm font-bold text-white sm:gap-3">
+          <NavLink
+            to="/movies"
+            className={({ isActive }) =>
+              `rounded-full px-4 py-2 transition hover:bg-white/10 ${isActive ? "bg-white/10 text-marquee" : ""}`
+            }
+          >
+            Movies
+          </NavLink>
           {user ? (
             <>
+              {user.role === "admin" && (
+                <NavLink
+                  to="/admin"
+                  className={({ isActive }) =>
+                    `rounded-full px-4 py-2 transition hover:bg-white/10 ${isActive ? "bg-white/10 text-marquee" : ""}`
+                  }
+                >
+                  Admin panel
+                </NavLink>
+              )}
               <NavLink
                 to="/dashboard"
                 className={({ isActive }) =>
